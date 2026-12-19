@@ -15,29 +15,39 @@ using System.Collections.Generic;
 using System.Numerics;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
-using AnoMech.Core.Game.Party;
-using AnoMech.Core.Map;
 using AnoMech.Core.Scenarios;
 using AnoMech.Core.SimObjects;
 
-namespace AnoMech.Scenarios.Umad;
+namespace AnoMech.Scenarios.Umad.P5ForsakenNull;
 
-public sealed class UmadP5ForsakenNull : IScenario
+public sealed class UmadP5ForsakenNullScenario : IScenario
 {
     public string Name => "Forsaken Null";
     public IPhase Phase => UmadZone.P5;
 
+    public bool SupportsSolo => true;
+
     private SimWorld world = null!;
     private SimParty party = null!;
     private SimEnemy? kefka;
+    private UmadP5ForsakenNullState state = null!;
+    
+    public IReadOnlyList<IScenarioAi> AiStrats => [new UmadP5ForsakenNullAi()];
+    
+    internal const float FirstForsakenCast = 3.21f;
+    internal const float SecondForsakenCast = 21.39f;
+    internal const float ThirdForsakenCast = 29.55f;
+    internal const float FourthForsakenCast = 37.69f;
+    
 
-    public IReadOnlyList<IScenarioAi> AiStrats => [];
-
-    public void Run(SimWorld worldParam, int? selectAi)
+    public void Run(SimWorld worldParam, int? selectedAi)
     {
         world = worldParam;
         party = worldParam.Party;
-
+        state = new UmadP5ForsakenNullState();
+        if (selectedAi is { } idx && idx < AiStrats.Count)
+            ((IScenarioAi<UmadP5ForsakenNullState>)AiStrats[idx]).Run(state, world);
+        
         Run_Kefka_4001DE6B();
         Run_ForsakenPuddles();
         Run_ForsakenBonds();
@@ -112,11 +122,11 @@ public sealed class UmadP5ForsakenNull : IScenario
         world.Events.Add(0f, () => kefka = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: Constants.BNpcBaseId.Kefka, NameId: Constants.BNpcNameId.Kefka, Level: 100, Targetable: true, EnemyList: EnemyListMode.Always, Visibility: SpawnVisibility.Visible, Placement: new Placement(new Vector3(0.000f, 0.000f, 0.000f), 0.000f))));
         
         world.Events.Add(1.08f, () => kefka?.Cast(Constants.ActionId.UnknownC652, animationLock: 1.1f));
-        world.Events.Add(3.21f, () => kefka?.Cast(Constants.ActionId.Forsaken));
+        world.Events.Add(FirstForsakenCast, () => kefka?.Cast(Constants.ActionId.Forsaken));
         world.Events.Add(13.20f, () => kefka?.AddStatus(Constants.StatusId.DirectionalDisregard));
-        world.Events.Add(21.39f, () => kefka?.Cast(Constants.ActionId.Forsaken_BB36));
-        world.Events.Add(29.55f, () => kefka?.Cast(Constants.ActionId.Forsaken_BB36));
-        world.Events.Add(37.69f, () => kefka?.Cast(Constants.ActionId.Forsaken_BB36));
+        world.Events.Add(SecondForsakenCast, () => kefka?.Cast(Constants.ActionId.Forsaken_BB36));
+        world.Events.Add(ThirdForsakenCast, () => kefka?.Cast(Constants.ActionId.Forsaken_BB36));
+        world.Events.Add(FourthForsakenCast, () => kefka?.Cast(Constants.ActionId.Forsaken_BB36));
     }
 
     private void Run_ForsakenPuddles()
