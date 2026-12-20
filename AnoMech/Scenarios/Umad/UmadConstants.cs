@@ -264,6 +264,14 @@ public static class UmadConstants
         public const uint Earthquake                   = 0xC571U; // single-target, cast 5.0s
         public const uint Earthquake_Visual              = 0xC572U; // circle r=100, cast 5.0s
         public const uint ThrummingThunderIII_Cast     = 0xC5DEU; // single-target, cast 5.0s; P3 cast variant, base = 0xBA9F
+        
+        public const uint P5Forsaken_LongCast          = 0xBB35U; // ?, cast 10.0s
+        public const uint P5Forsaken_HiddenCast        = 0xBB36U; // ?, cast 5.0s, no castbar
+        public const uint P5Forsaken_Ground            = 0xBB37U; // ?, cast 5.0s, no castbar
+        public const uint P5Forsaken_Repeat            = 0xBB38U; // ?, cast 5.0s, no castbar
+        public const uint P5Forsaken_Bonds             = 0xBB39U; // ?, cast 5.0s, no castbar
+        public const uint ForsakenNull                 = 0xBB3AU; 
+        
     }
 
     public static class StatusId

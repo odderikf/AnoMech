@@ -15,6 +15,8 @@ public sealed class UmadP5ForsakenNullAi : IScenarioAi<UmadP5ForsakenNullState>
 
     private const float FirstForsakenCastTime = 10.0f;
     private const float RestForsakenCastTime = 0.0f;
+    private const float DefaultJitter = 0.4f;
+    private const float TimePerMarker = 1.3f;
 
     private const float LeaveAfterStack = 0.5f;
 
@@ -22,7 +24,6 @@ public sealed class UmadP5ForsakenNullAi : IScenarioAi<UmadP5ForsakenNullState>
     {
         state = stateParam;
         world = worldParam;
-        Plugin.Log.Error("Uhhh");
         var distanceFromBoss = 10.0f;
         
         var positions = new List<Vector2>
@@ -43,28 +44,30 @@ public sealed class UmadP5ForsakenNullAi : IScenarioAi<UmadP5ForsakenNullState>
             // 3
             new (1, 1),
         };
-        for (var i = 0; i < positions.Count; ++i)
-        {
-            positions[i] = distanceFromBoss * Vector2.Normalize(positions[i]);
-        }
-
+        
         var depTimes = new List<float>
         {
             // At C
             1.0f,
-            // Start moving to 4
+            // Move to 4
             UmadP5ForsakenNullScenario.FirstForsakenCast+FirstForsakenCastTime + LeaveAfterStack,
-            // 1
+            
+            // Curve towards letter
+            // then go to 1
             UmadP5ForsakenNullScenario.SecondForsakenCast+RestForsakenCastTime + LeaveAfterStack,
-            UmadP5ForsakenNullScenario.SecondForsakenCast+RestForsakenCastTime + LeaveAfterStack+1,
+            UmadP5ForsakenNullScenario.SecondForsakenCast+RestForsakenCastTime + LeaveAfterStack+TimePerMarker,
             // 2
             UmadP5ForsakenNullScenario.ThirdForsakenCast+RestForsakenCastTime + LeaveAfterStack,
-            UmadP5ForsakenNullScenario.ThirdForsakenCast+RestForsakenCastTime + LeaveAfterStack+1,
+            UmadP5ForsakenNullScenario.ThirdForsakenCast+RestForsakenCastTime + LeaveAfterStack+TimePerMarker,
             // 3
             UmadP5ForsakenNullScenario.FourthForsakenCast+RestForsakenCastTime + LeaveAfterStack,
-            UmadP5ForsakenNullScenario.FourthForsakenCast+RestForsakenCastTime + LeaveAfterStack+1,
+            UmadP5ForsakenNullScenario.FourthForsakenCast+RestForsakenCastTime + LeaveAfterStack+TimePerMarker,
 
         };
+        for (var i = 0; i < positions.Count; ++i)
+        {
+            positions[i] = distanceFromBoss * Vector2.Normalize(positions[i]);
+        }
         
         var ai = new AiManager(world);
 
@@ -75,7 +78,7 @@ public sealed class UmadP5ForsakenNullAi : IScenarioAi<UmadP5ForsakenNullState>
             ai.Move(
                 thisTime,
                 () => AiMove.All(thisPosition),
-                0.2f
+                DefaultJitter
                 );
         }
         

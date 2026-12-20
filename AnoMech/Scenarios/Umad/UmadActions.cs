@@ -719,4 +719,52 @@ public static class UmadActions
             }
         }
     }
+    
+    // P5 Forsaken Null
+    
+    public static readonly EnemyAction P5Forsaken_LongCast = new(UmadConstants.ActionId.P5Forsaken_LongCast)
+    {
+        // Details not quality controlled
+        Cast = new() { AnimationLock = 3.0f },
+        Effects = [Damage()],
+        Timing = new() { ImpactDelay = 1 },
+    };
+    public static readonly EnemyAction P5Forsaken_HiddenCast = new(UmadConstants.ActionId.P5Forsaken_HiddenCast)
+    {
+        // Details not quality controlled
+        Cast = new() { AnimationLock = 3.0f },
+        Effects = [Damage()],
+        Timing = new() { ImpactDelay = 1 },
+    };
+
+    public static readonly EnemyAction P5Forsaken_ForsakenNull = new(UmadConstants.ActionId.ForsakenNull)
+    {
+        // Details not quality controlled
+        Cast = new() { AnimationLock = 3.0f },
+        Effects = [Damage()],
+        Timing = new() { ImpactDelay = 1 }
+    };
+    
+    public static readonly EnemyAction P5Forsaken_Ground = new(UmadConstants.ActionId.P5Forsaken_Ground)
+    {
+        // Details not quality controlled
+        Cast = new() { AnimationLock = 3.0f },
+        Effects = [Instakill()],
+        Timing = new() { ImpactDelay = 0 },
+    };
+    
+    public static readonly EnemyAction P5Forsaken_Repeat = new(UmadConstants.ActionId.P5Forsaken_Repeat)
+    {
+        // Details not quality controlled
+        Cast = new() { AnimationLock = 3.0f },
+        Effects = [Instakill()],
+        Timing = new() { ImpactDelay = 0 },
+    };
+    public static readonly EnemyAction P5Forsaken_Bonds = new(UmadConstants.ActionId.P5Forsaken_Bonds)
+    {
+        // Details not quality controlled
+        Cast = new() { AnimationLock = 0.0f },
+        Effects = [Damage(split: Stack(8))],
+        Timing = new() { ImpactDelay = 0.4f, ResolveSnapshotOffset = 0.0f},
+    };
 }

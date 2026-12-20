@@ -58,6 +58,7 @@ namespace AnoMech.Multiplayer;
 [JsonDerivedType(typeof(UmadP5FloodAiReplayStateMessage), "umadP5FloodAiReplayState")]
 [JsonDerivedType(typeof(UcobP5ExaflaresAiReplayStateMessage), "ucobP5ExaflaresAiReplayState")]
 [JsonDerivedType(typeof(UmadP5CelestriadAiReplayStateMessage), "umadP5CelestriadAiReplayState")]
+[JsonDerivedType(typeof(UmadP5ForsakenNullReplayStateMessage), "UmadP5ForsakenNullReplayState")]
 [JsonDerivedType(typeof(UltimateSuppressionAiReplayStateMessage), "ultimateSuppressionAiReplayState")]
 [JsonDerivedType(typeof(TeaI1LimitCutAiReplayStateMessage), "teaI1LimitCutAiReplayState")]
 [JsonDerivedType(typeof(TeaP3WormholeAiReplayStateMessage), "teaP3WormholeAiReplayState")]
@@ -292,6 +293,10 @@ public sealed record UcobP5ExaflaresAiReplayStateMessage(
 public sealed record UmadP5CelestriadAiReplayStateMessage(
     int[] DoubleElement, Dictionary<PartyRole, int> PlayerDebuffElement,
     int[][] SetActiveTowers, int[] AeroVariant, int[]? TowerElementOrder = null) : MpMessage, IScenarioReplayStateMessage;
+
+// Forsaken Null has no meaningful state to track.
+// Could add puddle spawns?
+public sealed record UmadP5ForsakenNullReplayStateMessage() : MpMessage, IScenarioReplayStateMessage;
 
 // Who has what. The state's other fields are live SimCharacter handles the peer resolves from
 // its own party, and LightPillarPlacement is host-only (the Ai never reads it).

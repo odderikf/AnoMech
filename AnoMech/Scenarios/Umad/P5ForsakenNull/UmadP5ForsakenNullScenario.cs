@@ -15,21 +15,30 @@ using System.Collections.Generic;
 using System.Numerics;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Party;
 using AnoMech.Core.Scenarios;
 using AnoMech.Core.SimObjects;
+using AnoMech.Multiplayer;
 
 namespace AnoMech.Scenarios.Umad.P5ForsakenNull;
 
-public sealed class UmadP5ForsakenNullScenario : IScenario
+public sealed class UmadP5ForsakenNullScenario : IMultiplayerReplayable
 {
     public string Name => "Forsaken Null";
     public IPhase Phase => UmadZone.P5;
 
     public bool SupportsSolo => true;
+    public bool SupportsMultiplayer => true;
+    
+    public bool HasPerPlayerSettings => false;
 
     private SimWorld world = null!;
     private SimParty party = null!;
     private SimEnemy? kefka;
+
+    private readonly ForsakenNullPuddles puddles = new();
+    
+    public UmadP5ForsakenNullState? LastState { get; private set; }
     private UmadP5ForsakenNullState state = null!;
     
     public IReadOnlyList<IScenarioAi> AiStrats => [new UmadP5ForsakenNullAi()];
@@ -38,6 +47,7 @@ public sealed class UmadP5ForsakenNullScenario : IScenario
     internal const float SecondForsakenCast = 21.39f;
     internal const float ThirdForsakenCast = 29.55f;
     internal const float FourthForsakenCast = 37.69f;
+    internal const float ForsakenNullCast = 50;
     
 
     public void Run(SimWorld worldParam, int? selectedAi)
@@ -45,6 +55,8 @@ public sealed class UmadP5ForsakenNullScenario : IScenario
         world = worldParam;
         party = worldParam.Party;
         state = new UmadP5ForsakenNullState();
+        LastState = state;
+        puddles.Clear();
         if (selectedAi is { } idx && idx < AiStrats.Count)
             ((IScenarioAi<UmadP5ForsakenNullState>)AiStrats[idx]).Run(state, world);
         
@@ -101,6 +113,7 @@ public sealed class UmadP5ForsakenNullScenario : IScenario
         world.Events.Add(48.61f, () => world.Map.AddEffect(packetFlags: 0x00080004U, index: (byte)0x20));
         // [52.13s] 33|800375D2|80000027|2C|02|1BDB|4001DE6B|776d1541c7b6c741
         world.Events.Add(52.13f, () => PlayKefkaLine(0x2C));
+        //world.Events.Add(60, () => PlayKefkaLine(0x2D));
     }
 
     private void Run_PlayerLockons()
@@ -115,41 +128,53 @@ public sealed class UmadP5ForsakenNullScenario : IScenario
         world.Events.Add(37.69f, () => party.Player?.AttachLockonVfx(Constants.LockonId.X_A1));
     }
 
-    public void Tick(float delta, float elapsed) { }
+    public void Tick(float delta, float elapsed)
+    {
+        puddles.KillWhoeverStandsIn(world, elapsed, "stepped in a Forsaken hole.");
+        if(elapsed > ForsakenNullCast) {}
+    }
 
     private void Run_Kefka_4001DE6B()
     {
         world.Events.Add(0f, () => kefka = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: Constants.BNpcBaseId.Kefka, NameId: Constants.BNpcNameId.Kefka, Level: 100, Targetable: true, EnemyList: EnemyListMode.Always, Visibility: SpawnVisibility.Visible, Placement: new Placement(new Vector3(0.000f, 0.000f, 0.000f), 0.000f))));
         
         world.Events.Add(1.08f, () => kefka?.Cast(Constants.ActionId.UnknownC652, animationLock: 1.1f));
-        world.Events.Add(FirstForsakenCast, () => kefka?.Cast(Constants.ActionId.Forsaken));
+        world.Events.Add(FirstForsakenCast, () => kefka?.Cast(UmadActions.P5Forsaken_LongCast));
         world.Events.Add(13.20f, () => kefka?.AddStatus(Constants.StatusId.DirectionalDisregard));
-        world.Events.Add(SecondForsakenCast, () => kefka?.Cast(Constants.ActionId.Forsaken_BB36));
-        world.Events.Add(ThirdForsakenCast, () => kefka?.Cast(Constants.ActionId.Forsaken_BB36));
-        world.Events.Add(FourthForsakenCast, () => kefka?.Cast(Constants.ActionId.Forsaken_BB36));
+        world.Events.Add(SecondForsakenCast, () => kefka?.Cast(UmadActions.P5Forsaken_HiddenCast));
+        world.Events.Add(ThirdForsakenCast, () => kefka?.Cast(UmadActions.P5Forsaken_HiddenCast));
+        world.Events.Add(FourthForsakenCast, () => kefka?.Cast(UmadActions.P5Forsaken_HiddenCast));
+        //world.Events.Add(ForsakenNullCast, () => kefka?.Cast(UmadActions.P5Forsaken_ForsakenNull));
     }
 
     private void Run_ForsakenPuddles()
     {
-        world.Events.Add(13.28f, () => Puddles(new Vector3(0f, 0f, 13.5f), new Vector3(-13.5f, 0f, 13.5f), Vector3.Zero));
-        world.Events.Add(21.48f, () => Puddles(new Vector3(-7f, 0f, 6.75f), new Vector3(13.5f, 0f, 13.5f), new Vector3(13.5f, 0f, -13.5f)));
-        world.Events.Add(29.63f, () => Puddles(new Vector3(-6.75f, 0f, -6.75f), new Vector3(0f, 0f, -13.5f), new Vector3(-13.5f, 0f, -13.5f)));
-        world.Events.Add(37.78f, () => Puddles(new Vector3(7f, 0f, -6.75f), new Vector3(0f, 0f, 13.5f), new Vector3(13.5f, 0f, 0f)));
+        const float t1 = 13.28f;
+        const float t2 = 21.48f;
+        const float t3 = 29.63f;
+        const float t4 = 37.78f;
+        world.Events.Add(t1, () => Puddles(t1, new Vector3(0f, 0f, 13.5f), new Vector3(-13.5f, 0f, 13.5f), Vector3.Zero));
+        world.Events.Add(t2, () => Puddles(t2, new Vector3(-7f, 0f, 6.75f), new Vector3(13.5f, 0f, 13.5f), new Vector3(13.5f, 0f, -13.5f)));
+        world.Events.Add(t3, () => Puddles(t3, new Vector3(-6.75f, 0f, -6.75f), new Vector3(0f, 0f, -13.5f), new Vector3(-13.5f, 0f, -13.5f)));
+        world.Events.Add(t4, () => Puddles(t4, new Vector3(7f, 0f, -6.75f), new Vector3(0f, 0f, 13.5f), new Vector3(13.5f, 0f, 0f)));
+        
     }
 
-    private void Puddles(Vector3 forsaken, Vector3 ground1, Vector3 ground2)
+    private void Puddles(float time, Vector3 forsaken, Vector3 ground1, Vector3 ground2)
     {
-        kefka?.CastFromHelper(Constants.ActionId.Forsaken_BB38, at: new Placement(forsaken, 0f));
-        kefka?.CastFromHelper(Constants.ActionId.ForsakenGround, at: new Placement(ground1, 0f));
-        kefka?.CastFromHelper(Constants.ActionId.ForsakenGround, at: new Placement(ground2, 0f));
+        puddles.Drop(ground1, time);
+        puddles.Drop(ground2, time);
+        kefka?.CastFromHelper(UmadActions.P5Forsaken_Repeat, at: new Placement(forsaken, 0f));
+        kefka?.CastFromHelper(UmadActions.P5Forsaken_Ground, at: new Placement(ground1, 0f));
+        kefka?.CastFromHelper(UmadActions.P5Forsaken_Ground, at: new Placement(ground2, 0f));
     }
 
     private void Run_ForsakenBonds()
     {
-        world.Events.Add(18.32f, () => kefka?.CastFromHelper(Constants.ActionId.ForsakenBonds, party.Player));
-        world.Events.Add(26.47f, () => kefka?.CastFromHelper(Constants.ActionId.ForsakenBonds, party.Player));
-        world.Events.Add(34.62f, () => kefka?.CastFromHelper(Constants.ActionId.ForsakenBonds, party.Player));
-        world.Events.Add(42.78f, () => kefka?.CastFromHelper(Constants.ActionId.ForsakenBonds, party.Player));
+        world.Events.Add(18.32f, () => kefka?.CastFromHelper(UmadActions.P5Forsaken_Bonds, party.Player));
+        world.Events.Add(26.47f, () => kefka?.CastFromHelper(UmadActions.P5Forsaken_Bonds, party.Player));
+        world.Events.Add(34.62f, () => kefka?.CastFromHelper(UmadActions.P5Forsaken_Bonds, party.Player));
+        world.Events.Add(42.78f, () => kefka?.CastFromHelper(UmadActions.P5Forsaken_Bonds, party.Player));
     }
 
     public static class Constants
@@ -226,5 +251,17 @@ public sealed class UmadP5ForsakenNullScenario : IScenario
     private void PlayKefkaLine(uint line)
     {
         if (kefka is { } boss) world.Map.DirectorUpdate(0x80000027U, line, 0x2U, Constants.BNpcNameId.Kefka, boss.EntityId);
+    }
+
+    public MpMessage? BuildReplayStateMessage()
+        => LastState is { } s ? new UmadP5ForsakenNullReplayStateMessage() : null; 
+
+    public object? StartReplay(MpMessage message, int aiIndex, PartyRole myRole, SimWorld replayWorld)
+    {
+        if (message is not UmadP5ForsakenNullReplayStateMessage msg || aiIndex < 0 ||
+            aiIndex >= AiStrats.Count) return null;
+        var s = new UmadP5ForsakenNullState();
+        ((IScenarioAi<UmadP5ForsakenNullState>)AiStrats[aiIndex]).Run(s, replayWorld);
+        return s;
     }
 }
